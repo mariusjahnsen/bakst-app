@@ -1,0 +1,13 @@
+{
+  "name": "bakst-app",
+  "version": "1.0.0",
+  "description": "Sunne Småbakster - oppskriftsapp for sunne bakevarer",
+  "private": true,
+  "scripts": {
+    "dev": "python3 server.py",
+    "start": "python3 server.py"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  }
+}

@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sunne Småbakster</title>
+    <style>
+        :root {
+            --bg: #faf8f5;
+            --card: #ffffff;
+            --accent: #e07a5f;
+            --accent-light: #f2cc8f;
+            --green: #81b29a;
+            --green-dark: #6a9b82;
+            --text: #3d405b;
+            --text-light: #6b6d8a;
+            --border: #e8e4df;
+            --checked-bg: #f0f7f3;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding-bottom: 2rem;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--accent), #c1666b);
+            color: white;
+            padding: 2rem 1rem 1.5rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        header .subtitle {
+            font-size: 1.1rem;
+            font-weight: 600;
+            opacity: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .recipe-nav {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            padding: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 400px) {
+            .recipe-nav {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .nav-pill {
+            padding: 0.6rem 0.5rem;
+            border-radius: 0.75rem;
+            border: 2px solid var(--border);
+            background: var(--card);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .nav-pill:hover { border-color: var(--accent); }
+        .nav-pill.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .nav-pill .pill-progress {
+            display: block;
+            margin-top: 0.2rem;
+            font-size: 0.65rem;
+            opacity: 0.7;
+        }
+
+        .recipe-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .recipe-card {
+            display: none;
+            background: var(--card);
+            border-radius: 1rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .recipe-card.active { display: block; }
+
+        .recipe-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .recipe-header h2 {
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .recipe-header .recipe-desc {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        /* Portion control */
+        .portion-control {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            background: #fdf9f4;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .portion-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-light);
+            white-space: nowrap;
+        }
+
+        .portion-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border);
+            outline: none;
+        }
+
+        .portion-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .portion-value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--accent);
+            min-width: 3.5rem;
+            text-align: center;
+        }
+
+        /* Progress bar */
+        .progress-bar-container {
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-bottom: 0.4rem;
+        }
+
+        .progress-track {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--green), var(--green-dark));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        /* Ingredient list */
+        .ingredients-section {
+            padding: 1rem 1.5rem;
+        }
+
+        .section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-light);
+            margin-bottom: 0.75rem;
+        }
+
+        .ingredient-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.7rem 0;
+            border-bottom: 1px solid #f3f1ee;
+            cursor: pointer;
+            transition: background 0.15s;
+            border-radius: 0.5rem;
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+            margin: 0 -0.5rem;
+        }
+
+        .ingredient-item:last-child { border-bottom: none; }
+        .ingredient-item:hover { background: #faf8f5; }
+        .ingredient-item.checked { background: var(--checked-bg); }
+
+        .checkbox {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .ingredient-item.checked .checkbox {
+            background: var(--green);
+            border-color: var(--green);
+        }
+
+        .checkbox svg {
+            width: 14px;
+            height: 14px;
+            fill: none;
+            stroke: white;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .ingredient-item.checked .checkbox svg { opacity: 1; }
+
+        .ingredient-text {
+            flex: 1;
+        }
+
+        .ingredient-amount {
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .ingredient-name {
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+
+        .ingredient-item.checked .ingredient-name {
+            text-decoration: line-through;
+            color: var(--text-light);
+        }
+
+        /* Instructions */
+        .instructions-section {
+            padding: 1rem 1.5rem 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .instructions-text {
+            font-size: 0.9rem;
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        .instructions-text .step {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-num {
+            font-weight: 700;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        /* Reset button */
+        .reset-btn {
+            display: block;
+            margin: 1rem auto 0;
+            padding: 0.5rem 1.5rem;
+            border: 2px solid var(--border);
+            border-radius: 2rem;
+            background: white;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reset-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Temp info */
+        .bake-info {
+            display: flex;
+            gap: 1rem;
+            padding: 0.75rem 1.5rem;
+            background: #fdf9f4;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.8rem;
+        }
+
+        .bake-info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .bake-info-item .icon { font-size: 1rem; }
+
+        .all-done {
+            text-align: center;
+            padding: 1rem;
+            color: var(--green-dark);
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        .all-done.visible { display: block; }
+
+        /* Recipe images */
+        .recipe-images {
+            display: flex;
+            gap: 0.75rem;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .recipe-img-card {
+            flex: 1;
+            min-width: 0;
+            background: linear-gradient(145deg, #fdf9f4, #f5f0e8);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .recipe-img-card svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .recipe-img-label {
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-light);
+            padding: 0.4rem 0.5rem;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Sunne Småbakster</h1>
+    <p class="subtitle">til Silas og Hilma</p>
+    <p>Fryservennlige oppskrifter for barn 1,5 – 3,5 år</p>
+</header>
+
+<nav class="recipe-nav" id="recipeNav"></nav>
+
+<div class="recipe-container" id="recipeContainer"></div>
+
+<script>
+const recipes = [
+    {
+        name: "Havrescones m/ gulrot & ost",
+        desc: "Myke scones fulle av gode smaker",
+        temp: "180°C", time: "15–18 min",
+        basePortions: 10, portionUnit: "scones",
+        images: [
+            { label: "Ferdig resultat", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><ellipse cx="100" cy="85" rx="60" ry="30" fill="#d4a056"/><ellipse cx="100" cy="78" rx="55" ry="28" fill="#e8be7a"/><ellipse cx="100" cy="74" rx="50" ry="25" fill="#f0d49b"/><circle cx="85" cy="72" r="4" fill="#e07a5f" opacity="0.6"/><circle cx="105" cy="68" r="3" fill="#e07a5f" opacity="0.5"/><circle cx="95" cy="78" r="3.5" fill="#e07a5f" opacity="0.5"/><circle cx="112" cy="76" r="3" fill="#f2cc8f" opacity="0.7"/><circle cx="88" cy="66" r="2.5" fill="#f2cc8f" opacity="0.6"/><text x="100" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="#3d405b">Scones</text></svg>` },
+            { label: "Gulrot & ost", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><path d="M65 38 C58 38 52 44 52 52 L52 55 C52 55 50 90 62 105 Q67 112 72 105 C84 90 82 55 82 55 L82 52 C82 44 76 38 69 38 Z" fill="#F17B2C"/><path d="M60 38 C60 38 63 22 66 18 C67 16 69 16 70 18 C73 22 72 32 72 38" fill="#5CAD5C"/><path d="M66 38 C66 38 70 24 74 20 C75 18 77 19 77 21 C78 26 76 34 74 38" fill="#4A9A4A"/><line x1="67" y1="52" x2="72" y2="50" stroke="#E06A1C" stroke-width="1" opacity="0.5"/><line x1="67" y1="65" x2="62" y2="63" stroke="#E06A1C" stroke-width="1" opacity="0.5"/><line x1="67" y1="78" x2="73" y2="76" stroke="#E06A1C" stroke-width="1" opacity="0.5"/><rect x="110" y="48" rx="6" ry="6" width="55" height="42" fill="#FFD966"/><path d="M110 48 L140 48 L140 90 L110 90 Z" fill="#FFECB3" rx="4" opacity="0.5"/><circle cx="125" cy="65" r="5" fill="#FFC107" opacity="0.4"/><circle cx="145" cy="58" r="4" fill="#FFC107" opacity="0.3"/><circle cx="135" cy="78" r="3.5" fill="#FFC107" opacity="0.35"/><text x="67" y="125" text-anchor="middle" font-size="10" fill="#6b6d8a">gulrot</text><text x="137" y="105" text-anchor="middle" font-size="10" fill="#6b6d8a">ost</text><text x="100" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="#3d405b">Hovedingredienser</text></svg>` }
+        ],
+        ingredients: [
+            { amount: 2, unit: "dl", name: "havremel" },
+            { amount: 1, unit: "dl", name: "havregryn" },
+            { amount: 1, unit: "ts", name: "bakepulver" },
+            { amount: 1, unit: "stk", name: "revet gulrot" },
+            { amount: 1, unit: "dl", name: "revet ost" },
+            { amount: 1, unit: "stk", name: "egg" },
+            { amount: 0.5, unit: "dl", name: "naturell yoghurt" },
+            { amount: 1, unit: "ss", name: "olivenolje" }
+        ],
+        steps: [
+            "Bland tørre ingredienser i en bolle.",
+            "Rør inn egg, yoghurt og olje.",
+            "Vend inn revet gulrot og ost.",
+            "Form runde scones på bakepapir.",
+            "Stek på 180°C i 15–18 min."
+        ]
+    },
+    {
+        name: "Gulrotstenger",
+        desc: "Myke brødstenger perfekte for små hender",
+        temp: "180°C", time: "15–20 min",
+        basePortions: 12, portionUnit: "stenger",
+        images: [
+            { label: "Ferdig resultat", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><rect x="30" y="55" rx="8" ry="8" width="140" height="18" fill="#d4a056" transform="rotate(-8 100 64)"/><rect x="35" y="75" rx="8" ry="8" width="130" height="18" fill="#e8be7a" transform="rotate(3 100 84)"/><rect x="40" y="95" rx="8" ry="8" width="120" height="18" fill="#d4a056" transform="rotate(-4 100 104)"/><circle cx="55" cy="62" r="2" fill="#e07a5f" opacity="0.4"/><circle cx="90" cy="60" r="1.5" fill="#e07a5f" opacity="0.3"/><circle cx="130" cy="58" r="2" fill="#e07a5f" opacity="0.4"/><circle cx="70" cy="83" r="1.5" fill="#c1a06a" opacity="0.4"/><circle cx="120" cy="81" r="2" fill="#c1a06a" opacity="0.3"/><text x="100" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="#3d405b">Brødstenger</text></svg>` },
+            { label: "Gulrot & frø", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><path d="M55 38 C48 38 42 44 42 52 L42 55 C42 55 40 85 52 100 Q57 107 62 100 C74 85 72 55 72 55 L72 52 C72 44 66 38 59 38 Z" fill="#F17B2C"/><path d="M50 38 C50 38 53 22 56 18 C57 16 59 16 60 18 C63 22 62 32 62 38" fill="#5CAD5C"/><path d="M56 38 C56 38 60 24 64 20 C65 18 67 19 67 21 C68 26 66 34 64 38" fill="#4A9A4A"/><line x1="57" y1="52" x2="62" y2="50" stroke="#E06A1C" stroke-width="1" opacity="0.5"/><line x1="57" y1="65" x2="52" y2="63" stroke="#E06A1C" stroke-width="1" opacity="0.5"/><circle cx="130" cy="58" r="3" fill="#c1a06a"/><circle cx="140" cy="65" r="2.5" fill="#b89860"/><circle cx="135" cy="73" r="2" fill="#c1a06a"/><circle cx="145" cy="55" r="2" fill="#d4b87a"/><circle cx="125" cy="68" r="2.5" fill="#b89860"/><circle cx="150" cy="70" r="3" fill="#c1a06a"/><circle cx="138" cy="80" r="2" fill="#d4b87a"/><circle cx="122" cy="58" r="2" fill="#d4b87a"/><text x="57" y="118" text-anchor="middle" font-size="10" fill="#6b6d8a">gulrot</text><text x="136" y="96" text-anchor="middle" font-size="10" fill="#6b6d8a">frø</text><text x="100" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="#3d405b">Hovedingredienser</text></svg>` }
+        ],
+        ingredients: [
+            { amount: 2, unit: "dl", name: "havremel" },
+            { amount: 1, unit: "dl", name: "hvetemel" },
+            { amount: 1, unit: "ts", name: "bakepulver" },
+            { amount: 1, unit: "stk", name: "stor revet gulrot" },
+            { amount: 1, unit: "stk", name: "egg" },
+            { amount: 0.5, unit: "dl", name: "naturell yoghurt" },
+            { amount: 1, unit: "ss", name: "solsikkefrø (knuste for den minste)" },
+            { amount: 1, unit: "ss", name: "sesamfrø" }
+        ],
+        steps: [
+            "Bland alle ingredienser til en myk deig.",
+            "Form avlange stenger på bakepapir.",
+            "Stek på 180°C i 15–20 min til gylne."
+        ]
+    },
+    {
+        name: "Oste- og havremuffins",
+        desc: "Saftige minimuffins med masse ost",
+        temp: "180°C", time: "12–15 min",
+        basePortions: 12, portionUnit: "muffins",
+        images: [
+            { label: "Ferdig resultat", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><path d="M60 95 Q60 55 100 50 Q140 55 140 95 Z" fill="#e8be7a"/><rect x="65" y="95" rx="3" ry="3" width="70" height="25" fill="#d4a056"/><path d="M65 95 Q65 90 70 95" fill="#c1935a"/><path d="M135 95 Q135 90 130 95" fill="#c1935a"/><circle cx="85" cy="72" r="4" fill="#f2cc8f" opacity="0.6"/><circle cx="105" cy="65" r="3.5" fill="#f2cc8f" opacity="0.5"/><circle cx="115" cy="78" r="3" fill="#f2cc8f" opacity="0.6"/><circle cx="92" cy="82" r="3" fill="#f2cc8f" opacity="0.4"/><text x="100" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="#3d405b">Muffins</text></svg>` },
+            { label: "Ost & havre", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><rect x="30" y="50" rx="5" ry="5" width="55" height="45" fill="#f2cc8f"/><rect x="35" y="55" rx="3" ry="3" width="45" height="35" fill="#f5daa0"/><circle cx="48" cy="68" r="5" fill="#e8d48b" opacity="0.5"/><circle cx="65" cy="62" r="4" fill="#e8d48b" opacity="0.4"/><ellipse cx="140" cy="65" rx="30" ry="20" fill="#e8dcc8"/><ellipse cx="130" cy="62" rx="4" ry="6" fill="#d4c8a8" transform="rotate(-20 130 62)"/><ellipse cx="140" cy="58" rx="4" ry="6" fill="#d4c8a8" transform="rotate(10 140 58)"/><ellipse cx="148" cy="64" rx="4" ry="5" fill="#d4c8a8" transform="rotate(-5 148 64)"/><ellipse cx="137" cy="70" rx="3.5" ry="5.5" fill="#d4c8a8" transform="rotate(15 137 70)"/><text x="57" y="110" text-anchor="middle" font-size="10" fill="#6b6d8a">ost</text><text x="140" y="98" text-anchor="middle" font-size="10" fill="#6b6d8a">havregryn</text><text x="100" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="#3d405b">Hovedingredienser</text></svg>` }
+        ],
+        ingredients: [
+            { amount: 2, unit: "dl", name: "havregryn (kjør halvparten til mel)" },
+            { amount: 1, unit: "dl", name: "hvetemel" },
+            { amount: 1, unit: "ts", name: "bakepulver" },
+            { amount: 1.5, unit: "dl", name: "revet ost" },
+            { amount: 2, unit: "stk", name: "egg" },
+            { amount: 1, unit: "dl", name: "naturell yoghurt" },
+            { amount: 2, unit: "ss", name: "olivenolje" }
+        ],
+        steps: [
+            "Bland tørre ingredienser.",
+            "Visp sammen egg, yoghurt og olje.",
+            "Rør de våte ingrediensene inn i de tørre.",
+            "Vend inn revet ost.",
+            "Fordel i minimuffinsformer.",
+            "Stek på 180°C i 12–15 min."
+        ]
+    },
+    {
+        name: "Bananpannekaker",
+        desc: "Tykke, fryservennlige pannekaker uten sukker",
+        temp: "Stekepanne", time: "3–4 min per side",
+        basePortions: 10, portionUnit: "pannekaker",
+        images: [
+            { label: "Ferdig resultat", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><ellipse cx="100" cy="90" rx="55" ry="15" fill="#c1935a"/><ellipse cx="100" cy="82" rx="55" ry="15" fill="#d4a056"/><ellipse cx="100" cy="75" rx="55" ry="15" fill="#e8be7a"/><ellipse cx="100" cy="70" rx="50" ry="13" fill="#f0d49b"/><circle cx="85" cy="68" r="3" fill="#d4a056" opacity="0.3"/><circle cx="105" cy="66" r="2.5" fill="#d4a056" opacity="0.25"/><circle cx="95" cy="72" r="2" fill="#d4a056" opacity="0.3"/><text x="100" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="#3d405b">Pannekaker</text></svg>` },
+            { label: "Banan & chia", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><path d="M30 75 C30 75 32 45 50 35 C60 29 72 30 78 35 C88 43 85 60 82 70 C78 82 68 92 55 95 C42 98 32 90 30 75 Z" fill="#F7DC6F"/><path d="M33 73 C33 73 35 48 50 38 C58 33 68 34 73 38 C80 44 78 58 76 66 C73 76 65 84 55 87 C45 90 35 84 33 73 Z" fill="#F9E88B"/><path d="M50 35 C50 35 48 30 52 27 C54 25 57 26 56 30 C55 33 53 35 53 35" fill="#8B7530"/><circle cx="135" cy="52" r="2.5" fill="#3d405b"/><circle cx="142" cy="58" r="2" fill="#3d405b"/><circle cx="130" cy="60" r="2.2" fill="#3d405b"/><circle cx="138" cy="66" r="1.8" fill="#3d405b"/><circle cx="146" cy="64" r="2" fill="#3d405b"/><circle cx="132" cy="70" r="2.2" fill="#3d405b"/><circle cx="148" cy="72" r="1.8" fill="#3d405b"/><circle cx="140" cy="76" r="2" fill="#3d405b"/><circle cx="126" cy="66" r="1.8" fill="#3d405b"/><text x="55" y="115" text-anchor="middle" font-size="10" fill="#6b6d8a">banan</text><text x="138" y="90" text-anchor="middle" font-size="10" fill="#6b6d8a">chiafrø</text><text x="100" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="#3d405b">Hovedingredienser</text></svg>` }
+        ],
+        ingredients: [
+            { amount: 2, unit: "stk", name: "modne bananer" },
+            { amount: 2, unit: "stk", name: "egg" },
+            { amount: 1, unit: "dl", name: "havregryn" },
+            { amount: 0.5, unit: "dl", name: "havremel" },
+            { amount: 1, unit: "ss", name: "chiafrø" },
+            { amount: 0.5, unit: "ts", name: "kanel" }
+        ],
+        steps: [
+            "Mos bananene med en gaffel.",
+            "Visp inn egg.",
+            "Rør inn havregryn, havremel, chiafrø og kanel.",
+            "La svelle i 5 minutter.",
+            "Stek små, tykke pannekaker på middels varme.",
+            "Avkjøl og frys med bakepapir mellom."
+        ]
+    },
+    {
+        name: "Grønnsaksvafler m/ ost",
+        desc: "Perfekte vafler for nistepakken",
+        temp: "Vaffeljern", time: "4–5 min per vaffel",
+        basePortions: 6, portionUnit: "vafler",
+        images: [
+            { label: "Ferdig resultat", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><rect x="45" y="45" rx="8" ry="8" width="110" height="70" fill="#e8be7a"/><rect x="55" y="52" width="18" height="18" rx="3" fill="#d4a056"/><rect x="78" y="52" width="18" height="18" rx="3" fill="#d4a056"/><rect x="101" y="52" width="18" height="18" rx="3" fill="#d4a056"/><rect x="124" y="52" width="18" height="18" rx="3" fill="#d4a056"/><rect x="55" y="75" width="18" height="18" rx="3" fill="#d4a056"/><rect x="78" y="75" width="18" height="18" rx="3" fill="#d4a056"/><rect x="101" y="75" width="18" height="18" rx="3" fill="#d4a056"/><rect x="124" y="75" width="18" height="18" rx="3" fill="#d4a056"/><circle cx="64" cy="61" r="2" fill="#81b29a" opacity="0.5"/><circle cx="110" cy="84" r="1.5" fill="#e07a5f" opacity="0.4"/><circle cx="87" cy="84" r="2" fill="#81b29a" opacity="0.4"/><text x="100" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="#3d405b">Vaffel</text></svg>` },
+            { label: "Grønnsaker & ost", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><path d="M38 36 C32 36 28 40 28 46 L28 48 C28 48 26 72 36 84 Q40 89 44 84 C54 72 52 48 52 48 L52 46 C52 40 48 36 42 36 Z" fill="#F17B2C"/><path d="M35 36 C35 36 37 24 40 21 C41 19 42 19 43 21 C45 24 44 32 44 36" fill="#5CAD5C"/><line x1="40" y1="48" x2="44" y2="46" stroke="#E06A1C" stroke-width="0.8" opacity="0.5"/><line x1="40" y1="58" x2="36" y2="56" stroke="#E06A1C" stroke-width="0.8" opacity="0.5"/><ellipse cx="90" cy="68" rx="16" ry="24" fill="#8FBF6F"/><ellipse cx="90" cy="66" rx="12" ry="18" fill="#A8D48B" opacity="0.7"/><line x1="90" y1="48" x2="90" y2="88" stroke="#7AAF5A" stroke-width="1" opacity="0.4"/><rect x="130" y="48" rx="5" ry="5" width="40" height="35" fill="#FFD966"/><circle cx="142" cy="62" r="4" fill="#FFC107" opacity="0.4"/><circle cx="158" cy="56" r="3" fill="#FFC107" opacity="0.3"/><text x="40" y="100" text-anchor="middle" font-size="9" fill="#6b6d8a">gulrot</text><text x="90" y="102" text-anchor="middle" font-size="9" fill="#6b6d8a">squash</text><text x="150" y="98" text-anchor="middle" font-size="9" fill="#6b6d8a">ost</text><text x="100" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="#3d405b">Hovedingredienser</text></svg>` }
+        ],
+        ingredients: [
+            { amount: 1, unit: "dl", name: "havremel" },
+            { amount: 1, unit: "dl", name: "havregryn" },
+            { amount: 2, unit: "stk", name: "egg" },
+            { amount: 1, unit: "dl", name: "naturell yoghurt" },
+            { amount: 1, unit: "stk", name: "revet gulrot" },
+            { amount: 0.5, unit: "dl", name: "revet squash (klem ut væske)" },
+            { amount: 1, unit: "dl", name: "revet ost" },
+            { amount: 1, unit: "ts", name: "bakepulver" }
+        ],
+        steps: [
+            "Bland alle ingredienser i en bolle.",
+            "La røren svelle i 10 minutter.",
+            "Stek i vaffeljern til gylne.",
+            "Frys enkeltvis – perfekt nistepakkemat."
+        ]
+    },
+    {
+        name: "Havrebollar m/ eple & frø",
+        desc: "Myke og saftige boller uten sukker",
+        temp: "175°C", time: "18–20 min",
+        basePortions: 12, portionUnit: "boller",
+        images: [
+            { label: "Ferdig resultat", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><circle cx="70" cy="80" r="25" fill="#d4a056"/><circle cx="70" cy="74" r="23" fill="#e8be7a"/><circle cx="130" cy="85" r="22" fill="#d4a056"/><circle cx="130" cy="80" r="20" fill="#e8be7a"/><circle cx="100" cy="95" r="20" fill="#d4a056"/><circle cx="100" cy="90" r="18" fill="#e8be7a"/><circle cx="62" cy="70" r="2" fill="#c1a06a" opacity="0.5"/><circle cx="78" cy="68" r="1.5" fill="#c1a06a" opacity="0.4"/><circle cx="125" cy="76" r="2" fill="#c1a06a" opacity="0.5"/><circle cx="97" cy="86" r="1.5" fill="#c1a06a" opacity="0.4"/><text x="100" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="#3d405b">Boller</text></svg>` },
+            { label: "Eple & frø", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><path d="M45 65 C45 45 55 38 65 38 C70 38 72 42 72 42 C72 42 74 38 79 38 C89 38 99 45 99 65 C99 88 72 100 72 100 C72 100 45 88 45 65 Z" fill="#E25B45"/><path d="M50 63 C50 48 58 42 65 42 C69 42 72 45 72 45 C72 45 75 42 79 42 C86 42 94 48 94 63 C94 82 72 92 72 92 C72 92 50 82 50 63 Z" fill="#F06B55" opacity="0.6"/><line x1="72" y1="38" x2="72" y2="48" stroke="#6B4226" stroke-width="2.5" stroke-linecap="round"/><path d="M73 40 C76 34 82 32 86 34" fill="#5CAD5C" stroke="none"/><circle cx="140" cy="55" r="3" fill="#c1a06a"/><circle cx="148" cy="62" r="2.5" fill="#b89860"/><circle cx="135" cy="65" r="2" fill="#d4b87a"/><circle cx="143" cy="72" r="2.5" fill="#c1a06a"/><circle cx="150" cy="52" r="2" fill="#b89860"/><circle cx="130" cy="58" r="2.5" fill="#c1a06a"/><circle cx="145" cy="80" r="2.5" fill="#d4b87a"/><circle cx="133" cy="75" r="2" fill="#b89860"/><circle cx="152" cy="70" r="2" fill="#c1a06a"/><text x="72" y="118" text-anchor="middle" font-size="10" fill="#6b6d8a">eple</text><text x="140" y="96" text-anchor="middle" font-size="10" fill="#6b6d8a">frø</text><text x="100" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="#3d405b">Hovedingredienser</text></svg>` }
+        ],
+        ingredients: [
+            { amount: 3, unit: "dl", name: "havregryn" },
+            { amount: 1, unit: "dl", name: "havremel" },
+            { amount: 1, unit: "stk", name: "revet eple" },
+            { amount: 1, unit: "ss", name: "linfrø (malte)" },
+            { amount: 1, unit: "ss", name: "solsikkefrø" },
+            { amount: 1, unit: "stk", name: "egg" },
+            { amount: 0.5, unit: "dl", name: "naturell yoghurt" },
+            { amount: 2, unit: "ss", name: "rapsolje" },
+            { amount: 0.5, unit: "ts", name: "bakepulver" }
+        ],
+        steps: [
+            "Bland alle ingredienser i en bolle.",
+            "Form små boller og legg på bakepapir.",
+            "Stek på 175°C i 18–20 min."
+        ]
+    },
+    {
+        name: "Ostepinner m/ sesam",
+        desc: "Sprø pinner barna elsker å holde i",
+        temp: "190°C", time: "10–12 min",
+        basePortions: 15, portionUnit: "pinner",
+        images: [
+            { label: "Ferdig resultat", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><rect x="30" y="50" rx="4" ry="4" width="140" height="12" fill="#e8be7a" transform="rotate(-5 100 56)"/><rect x="35" y="68" rx="4" ry="4" width="130" height="12" fill="#f0d49b" transform="rotate(3 100 74)"/><rect x="32" y="86" rx="4" ry="4" width="135" height="12" fill="#e8be7a" transform="rotate(-2 100 92)"/><rect x="38" y="104" rx="4" ry="4" width="125" height="12" fill="#f0d49b" transform="rotate(4 100 110)"/><circle cx="50" cy="55" r="1.5" fill="#c1a06a" opacity="0.6"/><circle cx="80" cy="53" r="1" fill="#c1a06a" opacity="0.5"/><circle cx="120" cy="52" r="1.5" fill="#c1a06a" opacity="0.6"/><circle cx="60" cy="73" r="1" fill="#c1a06a" opacity="0.5"/><circle cx="100" cy="72" r="1.5" fill="#c1a06a" opacity="0.5"/><circle cx="140" cy="71" r="1" fill="#c1a06a" opacity="0.6"/><text x="100" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="#3d405b">Ostepinner</text></svg>` },
+            { label: "Ost & sesam", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><rect x="30" y="45" rx="6" ry="6" width="60" height="50" fill="#f2cc8f"/><rect x="35" y="50" rx="4" ry="4" width="50" height="40" fill="#f5daa0"/><circle cx="50" cy="65" r="5" fill="#e8d48b" opacity="0.5"/><circle cx="68" cy="58" r="4" fill="#e8d48b" opacity="0.4"/><circle cx="130" cy="55" r="2.5" fill="#d4c8a0"/><circle cx="138" cy="62" r="2" fill="#c8bc90"/><circle cx="125" cy="65" r="2.5" fill="#d4c8a0"/><circle cx="142" cy="55" r="2" fill="#c8bc90"/><circle cx="135" cy="72" r="2.5" fill="#d4c8a0"/><circle cx="145" cy="68" r="2" fill="#c8bc90"/><circle cx="128" cy="75" r="2" fill="#d4c8a0"/><circle cx="148" cy="60" r="2.5" fill="#c8bc90"/><text x="60" y="110" text-anchor="middle" font-size="10" fill="#6b6d8a">ost</text><text x="136" y="95" text-anchor="middle" font-size="10" fill="#6b6d8a">sesamfrø</text><text x="100" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="#3d405b">Hovedingredienser</text></svg>` }
+        ],
+        ingredients: [
+            { amount: 1.5, unit: "dl", name: "havremel" },
+            { amount: 0.5, unit: "dl", name: "hvetemel" },
+            { amount: 1, unit: "ts", name: "bakepulver" },
+            { amount: 1.5, unit: "dl", name: "revet ost" },
+            { amount: 1, unit: "stk", name: "egg" },
+            { amount: 2, unit: "ss", name: "naturell yoghurt" },
+            { amount: 2, unit: "ss", name: "sesamfrø" }
+        ],
+        steps: [
+            "Bland tørre ingredienser og ost.",
+            "Rør inn egg og yoghurt til en deig.",
+            "Kjevle ut ca. 0,5 cm tykt.",
+            "Skjær i strimler/pinner.",
+            "Stek på 190°C i 10–12 min til sprø."
+        ]
+    },
+    {
+        name: "Søtpotet- og havrelapper",
+        desc: "Naturlig søte og myke lapper",
+        temp: "Stekepanne", time: "3–4 min per side",
+        basePortions: 10, portionUnit: "lapper",
+        images: [
+            { label: "Ferdig resultat", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><ellipse cx="100" cy="80" rx="50" ry="20" fill="#d4a056"/><ellipse cx="100" cy="75" rx="48" ry="18" fill="#e8a44a"/><ellipse cx="100" cy="72" rx="44" ry="16" fill="#f0b860"/><circle cx="85" cy="70" r="2.5" fill="#d4943a" opacity="0.3"/><circle cx="108" cy="68" r="2" fill="#d4943a" opacity="0.25"/><circle cx="95" cy="74" r="1.5" fill="#d4943a" opacity="0.3"/><text x="100" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="#3d405b">Lapper</text></svg>` },
+            { label: "Søtpotet & havre", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><path d="M30 70 C30 55 38 45 55 42 C72 39 85 48 88 60 C91 72 85 85 68 90 C50 95 30 85 30 70 Z" fill="#C1562A"/><path d="M34 68 C34 56 41 48 55 46 C68 44 78 50 80 60 C82 70 78 80 65 84 C52 88 34 80 34 68 Z" fill="#D4683F" opacity="0.6"/><ellipse cx="145" cy="65" rx="25" ry="18" fill="#e8dcc8"/><ellipse cx="138" cy="62" rx="4" ry="6" fill="#d4c8a8" transform="rotate(-15 138 62)"/><ellipse cx="148" cy="58" rx="3.5" ry="5.5" fill="#d4c8a8" transform="rotate(10 148 58)"/><ellipse cx="152" cy="66" rx="3.5" ry="5" fill="#d4c8a8" transform="rotate(-5 152 66)"/><ellipse cx="143" cy="72" rx="3" ry="5" fill="#d4c8a8" transform="rotate(15 143 72)"/><text x="58" y="108" text-anchor="middle" font-size="10" fill="#6b6d8a">søtpotet</text><text x="145" y="98" text-anchor="middle" font-size="10" fill="#6b6d8a">havregryn</text><text x="100" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="#3d405b">Hovedingredienser</text></svg>` }
+        ],
+        ingredients: [
+            { amount: 1, unit: "dl", name: "most kokt søtpotet" },
+            { amount: 1, unit: "dl", name: "havregryn" },
+            { amount: 0.5, unit: "dl", name: "havremel" },
+            { amount: 1, unit: "stk", name: "egg" },
+            { amount: 0.5, unit: "dl", name: "melk" },
+            { amount: 1, unit: "ts", name: "bakepulver" },
+            { amount: 1, unit: "ss", name: "chiafrø" }
+        ],
+        steps: [
+            "Bland alt til en glatt røre.",
+            "Stek små, tykke lapper i panne med litt smør.",
+            "Avkjøl og frys med bakepapir mellom."
+        ]
+    },
+    {
+        name: "Brokkolinuggets m/ ost",
+        desc: "Sprø utenpå, myke inni – grønnsaker i forkledning",
+        temp: "200°C", time: "15–18 min",
+        basePortions: 15, portionUnit: "nuggets",
+        images: [
+            { label: "Ferdig resultat", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><ellipse cx="65" cy="80" rx="25" ry="15" fill="#d4a056"/><ellipse cx="65" cy="76" rx="23" ry="13" fill="#e8be7a"/><ellipse cx="120" cy="85" rx="28" ry="14" fill="#d4a056"/><ellipse cx="120" cy="81" rx="26" ry="12" fill="#e8be7a"/><ellipse cx="90" cy="100" rx="22" ry="12" fill="#d4a056"/><ellipse cx="90" cy="97" rx="20" ry="10" fill="#e8be7a"/><circle cx="58" cy="74" r="3" fill="#81b29a" opacity="0.4"/><circle cx="72" cy="73" r="2.5" fill="#81b29a" opacity="0.35"/><circle cx="115" cy="78" r="3" fill="#81b29a" opacity="0.4"/><circle cx="128" cy="79" r="2" fill="#81b29a" opacity="0.35"/><circle cx="85" cy="95" r="2.5" fill="#81b29a" opacity="0.4"/><text x="100" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="#3d405b">Nuggets</text></svg>` },
+            { label: "Brokkoli & ost", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><rect x="54" y="75" width="12" height="28" rx="4" fill="#5C8A4D"/><rect x="50" y="82" width="6" height="15" rx="2" fill="#5C8A4D" transform="rotate(-25 53 82)"/><rect x="64" y="82" width="6" height="15" rx="2" fill="#5C8A4D" transform="rotate(25 67 82)"/><circle cx="46" cy="68" r="10" fill="#5CAD5C"/><circle cx="60" cy="58" r="13" fill="#4A9A4A"/><circle cx="74" cy="66" r="11" fill="#5CAD5C"/><circle cx="52" cy="56" r="9" fill="#6BBF6B"/><circle cx="67" cy="52" r="10" fill="#5CAD5C"/><circle cx="56" cy="48" r="7" fill="#6BBF6B" opacity="0.8"/><circle cx="72" cy="55" r="6" fill="#6BBF6B" opacity="0.7"/><rect x="120" y="50" rx="5" ry="5" width="48" height="38" fill="#FFD966"/><circle cx="135" cy="66" r="4.5" fill="#FFC107" opacity="0.4"/><circle cx="152" cy="60" r="3.5" fill="#FFC107" opacity="0.35"/><circle cx="140" cy="56" r="3" fill="#FFC107" opacity="0.3"/><text x="60" y="120" text-anchor="middle" font-size="10" fill="#6b6d8a">brokkoli</text><text x="144" y="102" text-anchor="middle" font-size="10" fill="#6b6d8a">ost</text><text x="100" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="#3d405b">Hovedingredienser</text></svg>` }
+        ],
+        ingredients: [
+            { amount: 1, unit: "stk", name: "brokkoli (kokt og hakket fint)" },
+            { amount: 1, unit: "dl", name: "havregryn" },
+            { amount: 0.5, unit: "dl", name: "havremel" },
+            { amount: 1, unit: "dl", name: "revet ost" },
+            { amount: 1, unit: "stk", name: "egg" },
+            { amount: 1, unit: "ss", name: "solsikkefrø" }
+        ],
+        steps: [
+            "Bland alle ingredienser godt.",
+            "Form små flate nuggets.",
+            "Legg på bakepapir.",
+            "Stek på 200°C i 15–18 min, snu halvveis."
+        ]
+    },
+    {
+        name: "Yoghurt-havrebites",
+        desc: "Myke 'cookies' med banan og frø – uten sukker",
+        temp: "170°C", time: "15–18 min",
+        basePortions: 15, portionUnit: "bites",
+        images: [
+            { label: "Ferdig resultat", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><circle cx="60" cy="70" r="18" fill="#d4a056"/><circle cx="60" cy="67" r="16" fill="#e8be7a"/><circle cx="110" cy="80" r="16" fill="#d4a056"/><circle cx="110" cy="77" r="14" fill="#e8be7a"/><circle cx="150" cy="68" r="15" fill="#d4a056"/><circle cx="150" cy="65" r="13" fill="#e8be7a"/><circle cx="85" cy="100" r="14" fill="#d4a056"/><circle cx="85" cy="97" r="12" fill="#e8be7a"/><circle cx="55" cy="64" r="2" fill="#c1a06a" opacity="0.5"/><circle cx="65" cy="62" r="1.5" fill="#c1a06a" opacity="0.4"/><circle cx="108" cy="74" r="1.5" fill="#c1a06a" opacity="0.5"/><circle cx="148" cy="62" r="2" fill="#c1a06a" opacity="0.4"/><text x="100" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="#3d405b">Bites</text></svg>` },
+            { label: "Yoghurt & frø", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><path d="M30 55 L35 90 Q50 98 65 98 Q80 98 95 90 L100 55 Z" fill="#D4D0CB"/><ellipse cx="65" cy="55" rx="35" ry="12" fill="#E8E4DF"/><ellipse cx="65" cy="55" rx="30" ry="9" fill="#F5F2ED"/><ellipse cx="65" cy="54" rx="22" ry="6" fill="white" opacity="0.8"/><circle cx="140" cy="52" r="3" fill="#c1a06a"/><circle cx="148" cy="58" r="2.5" fill="#b89860"/><circle cx="135" cy="62" r="2" fill="#d4b87a"/><circle cx="143" cy="68" r="2.5" fill="#c1a06a"/><circle cx="150" cy="48" r="2" fill="#b89860"/><circle cx="130" cy="55" r="2.5" fill="#c1a06a"/><circle cx="145" cy="76" r="2.5" fill="#d4b87a"/><circle cx="133" cy="72" r="2" fill="#b89860"/><circle cx="152" cy="66" r="2" fill="#c1a06a"/><text x="65" y="118" text-anchor="middle" font-size="10" fill="#6b6d8a">yoghurt</text><text x="140" y="92" text-anchor="middle" font-size="10" fill="#6b6d8a">frø</text><text x="100" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="#3d405b">Hovedingredienser</text></svg>` }
+        ],
+        ingredients: [
+            { amount: 2, unit: "dl", name: "havregryn" },
+            { amount: 1, unit: "stk", name: "banan (most)" },
+            { amount: 0.5, unit: "dl", name: "naturell yoghurt" },
+            { amount: 1, unit: "ss", name: "linfrø" },
+            { amount: 1, unit: "ss", name: "sesamfrø" },
+            { amount: 1, unit: "ss", name: "kokosflak (valgfritt)" },
+            { amount: 0.5, unit: "ts", name: "kanel" }
+        ],
+        steps: [
+            "Bland alle ingredienser i en bolle.",
+            "Klype av små biter og legg på bakepapir.",
+            "Stek på 170°C i 15–18 min."
+        ]
+    },
+    {
+        name: "Spinatscones m/ ost",
+        desc: "Grønne scones med masse jern og kalsium",
+        temp: "180°C", time: "15–18 min",
+        basePortions: 10, portionUnit: "scones",
+        images: [
+            { label: "Ferdig resultat", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><ellipse cx="100" cy="85" rx="60" ry="30" fill="#6a9b82"/><ellipse cx="100" cy="78" rx="55" ry="28" fill="#81b29a"/><ellipse cx="100" cy="74" rx="50" ry="25" fill="#a8d4b8"/><circle cx="85" cy="72" r="4" fill="#f2cc8f" opacity="0.6"/><circle cx="105" cy="68" r="3" fill="#f2cc8f" opacity="0.5"/><circle cx="95" cy="78" r="3.5" fill="#f2cc8f" opacity="0.5"/><circle cx="112" cy="76" r="3" fill="#f5daa0" opacity="0.7"/><text x="100" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="#3d405b">Scones</text></svg>` },
+            { label: "Spinat & ost", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><path d="M55 90 C55 90 35 70 40 50 C45 35 60 30 65 40 C70 30 85 35 85 50 C88 70 65 90 55 90 Z" fill="#4A9A4A"/><path d="M55 85 C55 85 40 68 44 52 C48 40 58 36 63 44 C68 36 80 40 80 52 C82 68 62 85 55 85 Z" fill="#5CAD5C" opacity="0.7"/><path d="M55 88 Q55 60 62 42" stroke="#3D8A3D" stroke-width="1.5" fill="none" opacity="0.5"/><path d="M55 70 Q48 62 44 55" stroke="#3D8A3D" stroke-width="1" fill="none" opacity="0.4"/><path d="M55 75 Q62 65 68 55" stroke="#3D8A3D" stroke-width="1" fill="none" opacity="0.4"/><rect x="120" y="48" rx="5" ry="5" width="48" height="40" fill="#FFD966"/><circle cx="135" cy="65" r="4.5" fill="#FFC107" opacity="0.4"/><circle cx="152" cy="58" r="3.5" fill="#FFC107" opacity="0.35"/><text x="55" y="108" text-anchor="middle" font-size="10" fill="#6b6d8a">spinat</text><text x="144" y="102" text-anchor="middle" font-size="10" fill="#6b6d8a">ost</text><text x="100" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="#3d405b">Hovedingredienser</text></svg>` }
+        ],
+        ingredients: [
+            { amount: 2, unit: "dl", name: "havremel" },
+            { amount: 1, unit: "dl", name: "havregryn" },
+            { amount: 1, unit: "ts", name: "bakepulver" },
+            { amount: 1, unit: "dl", name: "frossen spinat (tint, klemt)" },
+            { amount: 1, unit: "dl", name: "revet ost" },
+            { amount: 1, unit: "stk", name: "egg" },
+            { amount: 0.5, unit: "dl", name: "naturell yoghurt" },
+            { amount: 1, unit: "ss", name: "olivenolje" }
+        ],
+        steps: [
+            "Tin spinaten og klem ut så mye væske som mulig.",
+            "Bland tørre ingredienser i en bolle.",
+            "Rør inn egg, yoghurt, olje og spinat.",
+            "Vend inn revet ost.",
+            "Form runde scones på bakepapir.",
+            "Stek på 180°C i 15–18 min."
+        ]
+    },
+    {
+        name: "Eplemuffins m/ kanel",
+        desc: "Saftige minimuffins med naturlig sødme",
+        temp: "175°C", time: "15–18 min",
+        basePortions: 12, portionUnit: "muffins",
+        images: [
+            { label: "Ferdig resultat", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><path d="M60 95 Q60 55 100 50 Q140 55 140 95 Z" fill="#d4a056"/><rect x="65" y="95" rx="3" ry="3" width="70" height="25" fill="#c1935a"/><path d="M65 95 Q65 90 70 95" fill="#b0824a"/><path d="M135 95 Q135 90 130 95" fill="#b0824a"/><circle cx="88" cy="70" r="5" fill="#a8d4b8" opacity="0.4"/><circle cx="108" cy="65" r="4" fill="#a8d4b8" opacity="0.35"/><circle cx="96" cy="80" r="4" fill="#a8d4b8" opacity="0.3"/><circle cx="115" cy="78" r="3.5" fill="#a8d4b8" opacity="0.35"/><text x="100" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="#3d405b">Muffins</text></svg>` },
+            { label: "Eple & kanel", svg: `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="140" fill="#fdf3e7"/><path d="M42 68 C42 48 52 38 62 38 C67 38 70 42 70 42 C70 42 73 38 78 38 C88 38 98 48 98 68 C98 92 70 104 70 104 C70 104 42 92 42 68 Z" fill="#6BBF4A"/><path d="M47 66 C47 50 56 42 64 42 C68 42 70 45 70 45 C70 45 72 42 76 42 C84 42 92 50 92 66 C92 85 70 95 70 95 C70 95 47 85 47 66 Z" fill="#7FCC5C" opacity="0.6"/><line x1="70" y1="38" x2="70" y2="50" stroke="#6B4226" stroke-width="2.5" stroke-linecap="round"/><path d="M71 40 C74 34 80 32 84 34" fill="#5CAD5C" stroke="none"/><rect x="135" y="42" rx="7" ry="7" width="22" height="55" fill="#8B4513"/><rect x="138" y="45" rx="5" ry="5" width="16" height="49" fill="#A0622D"/><path d="M138 48 L154 48" stroke="#7A3A10" stroke-width="0.5" opacity="0.3"/><path d="M138 58 L154 58" stroke="#7A3A10" stroke-width="0.5" opacity="0.3"/><path d="M138 68 L154 68" stroke="#7A3A10" stroke-width="0.5" opacity="0.3"/><path d="M138 78 L154 78" stroke="#7A3A10" stroke-width="0.5" opacity="0.3"/><text x="70" y="120" text-anchor="middle" font-size="10" fill="#6b6d8a">eple</text><text x="146" y="112" text-anchor="middle" font-size="10" fill="#6b6d8a">kanel</text><text x="100" y="20" text-anchor="middle" font-size="12" font-weight="600" fill="#3d405b">Hovedingredienser</text></svg>` }
+        ],
+        ingredients: [
+            { amount: 2, unit: "dl", name: "havregryn (kjør halvparten til mel)" },
+            { amount: 1, unit: "dl", name: "havremel" },
+            { amount: 1, unit: "ts", name: "bakepulver" },
+            { amount: 1, unit: "ts", name: "kanel" },
+            { amount: 1, unit: "stk", name: "eple (finhakket)" },
+            { amount: 2, unit: "stk", name: "egg" },
+            { amount: 0.5, unit: "dl", name: "naturell yoghurt" },
+            { amount: 2, unit: "ss", name: "rapsolje" },
+            { amount: 1, unit: "ss", name: "linfrø (malte)" }
+        ],
+        steps: [
+            "Bland tørre ingredienser.",
+            "Visp sammen egg, yoghurt og olje.",
+            "Rør de våte inn i de tørre.",
+            "Vend inn finhakket eple.",
+            "Fordel i minimuffinsformer.",
+            "Stek på 175°C i 15–18 min."
+        ]
+    }
+];
+
+// State
+const state = {
+    activeRecipe: 0,
+    portions: recipes.map(r => 1),
+    checked: recipes.map(r => r.ingredients.map(() => false))
+};
+
+function formatAmount(amount, multiplier) {
+    const val = amount * multiplier;
+    if (val === Math.floor(val)) return val.toString();
+    // Nice fractions
+    const rounded = Math.round(val * 10) / 10;
+    return rounded.toString().replace('.', ',');
+}
+
+function renderNav() {
+    const nav = document.getElementById('recipeNav');
+    nav.innerHTML = recipes.map((r, i) => {
+        const total = r.ingredients.length;
+        const done = state.checked[i].filter(Boolean).length;
+        const progressText = done > 0 ? `${done}/${total}` : '';
+        return `<button class="nav-pill ${i === state.activeRecipe ? 'active' : ''}" onclick="setRecipe(${i})">
+            ${i + 1}. ${r.name}
+            ${progressText ? `<span class="pill-progress">${progressText}</span>` : ''}
+        </button>`;
+    }).join('');
+
+    // Scroll active into view
+    setTimeout(() => {
+        const active = nav.querySelector('.active');
+        if (active) active.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }, 50);
+}
+
+function renderRecipe() {
+    const container = document.getElementById('recipeContainer');
+    const i = state.activeRecipe;
+    const r = recipes[i];
+    const mult = state.portions[i];
+    const total = r.ingredients.length;
+    const done = state.checked[i].filter(Boolean).length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    const allDone = done === total;
+    const portionCount = Math.round(r.basePortions * mult);
+
+    container.innerHTML = `
+        <div class="recipe-card active">
+            <div class="recipe-header">
+                <h2>${r.name}</h2>
+                <div class="recipe-desc">${r.desc}</div>
+            </div>
+
+            ${r.images ? `<div class="recipe-images">
+                ${r.images.map(img => `
+                    <div class="recipe-img-card">
+                        ${img.svg}
+                        <div class="recipe-img-label">${img.label}</div>
+                    </div>
+                `).join('')}
+            </div>` : ''}
+
+            <div class="bake-info">
+                <div class="bake-info-item"><span class="icon">🌡</span> ${r.temp}</div>
+                <div class="bake-info-item"><span class="icon">⏱</span> ${r.time}</div>
+                <div class="bake-info-item"><span class="icon">🍪</span> ca. ${portionCount} ${r.portionUnit}</div>
+            </div>
+
+            <div class="portion-control">
+                <span class="portion-label">Porsjoner</span>
+                <input type="range" class="portion-slider" min="0.5" max="4" step="0.5" value="${mult}"
+                    oninput="setPortion(${i}, this.value)">
+                <span class="portion-value">${mult}x</span>
+            </div>
+
+            <div class="progress-bar-container">
+                <div class="progress-info">
+                    <span>Ingredienser</span>
+                    <span>${done} av ${total} i bollen</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width: ${pct}%"></div>
+                </div>
+            </div>
+
+            <div class="ingredients-section">
+                <div class="section-title">Ingredienser</div>
+                ${r.ingredients.map((ing, j) => `
+                    <div class="ingredient-item ${state.checked[i][j] ? 'checked' : ''}" onclick="toggleIngredient(${i}, ${j})">
+                        <div class="checkbox">
+                            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                        <div class="ingredient-text">
+                            <span class="ingredient-amount">${formatAmount(ing.amount, mult)} ${ing.unit}</span>
+                            <span class="ingredient-name">${ing.name}</span>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+
+            <div class="all-done ${allDone ? 'visible' : ''}">
+                Alt i bollen! Nå er det bare å ${r.temp === 'Stekepanne' || r.temp === 'Vaffeljern' ? 'steke' : 'bake'}! 🎉
+            </div>
+
+            <div class="instructions-section">
+                <div class="section-title">Fremgangsmåte</div>
+                <div class="instructions-text">
+                    ${r.steps.map((s, idx) => `
+                        <div class="step">
+                            <span class="step-num">${idx + 1}.</span>
+                            <span>${s}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            <button class="reset-btn" onclick="resetRecipe(${i})">Nullstill ingredienser</button>
+        </div>
+    `;
+}
+
+function setRecipe(index) {
+    state.activeRecipe = index;
+    renderNav();
+    renderRecipe();
+}
+
+function toggleIngredient(recipeIdx, ingredientIdx) {
+    state.checked[recipeIdx][ingredientIdx] = !state.checked[recipeIdx][ingredientIdx];
+    renderNav();
+    renderRecipe();
+}
+
+function setPortion(recipeIdx, value) {
+    state.portions[recipeIdx] = parseFloat(value);
+    renderRecipe();
+}
+
+function resetRecipe(recipeIdx) {
+    state.checked[recipeIdx] = recipes[recipeIdx].ingredients.map(() => false);
+    renderNav();
+    renderRecipe();
+}
+
+// Init
+renderNav();
+renderRecipe();
+</script>
+
+</body>
+</html>
